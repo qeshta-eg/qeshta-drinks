@@ -81,23 +81,35 @@ footer .cur{margin-top:6px;font-size:13px;opacity:.8}
 #pwa-b button{font-family:inherit;cursor:pointer;border:0}
 #pwa-b .go{flex:none;background:linear-gradient(180deg,#f4dd9b,#d8b26a);color:#2b2108;font-weight:800;font-size:14px;padding:9px 18px;border-radius:12px}
 #pwa-b .x{flex:none;background:none;color:#fff;opacity:.7;font-size:22px;line-height:1;padding:2px 4px}
+#pwa-b{padding:12px 14px 12px 22px}
+#pwa-b .ic{flex:none;width:52px;height:52px;border-radius:13px;border:1.5px solid rgba(216,178,106,.8);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+#pwa-b .sh{display:inline-block;vertical-align:-4px;margin:0 2px;padding:2px;border-radius:6px;background:rgba(244,224,176,.2);color:#f4e0b0;box-sizing:content-box}
+#pwa-b .x{position:absolute;top:1px;left:4px;font-size:18px}
 @keyframes pwain{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#pwa-b{animation:none}}
 </style>
 <script>
 (function(){
- var K='pwa-b-x',NAME='كافيه قشطة';
+ var K='pwa-b-x',NAME='كافيه قشطة',ICON='<img class="ic" src="https://qeshta-eg.github.io/icon-192.png" width="52" height="52" alt="">',SHARE='<svg class="sh" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
  function st(){try{return +localStorage.getItem(K)||0}catch(e){return 0}}
  function done(){try{localStorage.setItem(K,Date.now())}catch(e){}}
  if(Date.now()-st()<14*864e5) return;
  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone) return;
- var dp=null,ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!/crios|fxios/i.test(navigator.userAgent);
+ var ua=navigator.userAgent,dp=null,ios=/iphone|ipad|ipod/i.test(ua)&&!/crios|fxios/i.test(ua),help=false;
+ var T='<b>ثبّت منيو '+NAME+' على موبايلك</b>';
  function box(html){var b=document.getElementById('pwa-b');if(!b){b=document.createElement('div');b.id='pwa-b';b.setAttribute('role','dialog');document.body.appendChild(b)}b.innerHTML=html;b.className='on';b.querySelector('.x').onclick=function(){b.className='';done()};return b}
- addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;
-  var b=box('<div class="t"><b>ثبّت منيو '+NAME+' على موبايلك</b>تلاقيه على شاشتك كل ما تطلب</div><button class="go">تثبيت</button><button class="x" aria-label="إغلاق">×</button>');
-  b.querySelector('.go').onclick=function(){b.className='';dp.prompt();dp.userChoice.then(done,done);dp=null}});
+ function show(){
+  if(ios){box('<div class="t">'+T+'اضغط مشاركة '+SHARE+' ثم «إضافة إلى الشاشة الرئيسية»</div>'+ICON+'<button class="x" aria-label="إغلاق">×</button>');return}
+  var b=box('<div class="t">'+T+(help?'من قائمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»':'تلاقيه على شاشتك كل ما تطلب')+'</div>'+(help?'':'<button class="go">تثبيت</button>')+ICON+'<button class="x" aria-label="إغلاق">×</button>');
+  var g=b.querySelector('.go');
+  if(g)g.onclick=function(){
+   if(dp){var e=dp;dp=null;b.className='';e.prompt();e.userChoice.then(done,done)}
+   else{help=true;show()}};
+ }
+ addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;help=false;show()});
  addEventListener('appinstalled',function(){var b=document.getElementById('pwa-b');if(b)b.className='';done()});
- if(ios) addEventListener('load',function(){setTimeout(function(){box('<div class="t"><b>ثبّت منيو '+NAME+' على موبايلك</b>اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية»</div><button class="x" aria-label="إغلاق">×</button>')},2500)});
+ function first(){setTimeout(function(){var b=document.getElementById('pwa-b');if(!b||b.className!=='on')show()},ios?2500:1500)}
+ if(document.readyState==='complete')first();else addEventListener('load',first);
 })();
 </script>
 <!--PWA-END-->
@@ -167,4 +179,4 @@ document.getElementById('q').addEventListener('input',e=>{const v=e.target.value
 </script>
 <!--XMAS-END-->
 </body>
-  </html>
+ </html>
